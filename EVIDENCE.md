@@ -93,4 +93,39 @@ $ docker compose exec db psql -U loantrack -d loantrack -c "SELECT count(*) FROM
 ![UI on Docker](docs/ui-docker.png)
 
 ## Part D: Kubernetes
-TODO
+
+### Kubernetes deployment
+- Deployed LoanTrack in the `loantrack` namespace using Minikube.
+- Frontend, backend and PostgreSQL pods reached Running and Ready status.
+- Backend Deployment: 3/3 replicas available.
+- Frontend Deployment: 1/1 replica available.
+- PostgreSQL StatefulSet: 1/1 ready.
+- PostgreSQL PVC: Bound, 1Gi.
+
+### Scaling
+- Scaled backend from 2 to 3 replicas.
+- Verified all 3 backend pods became Ready.
+
+### Self-healing
+- Deleted one backend pod manually.
+- Kubernetes automatically created a replacement pod.
+- Verified backend returned to 3/3 Ready replicas.
+
+### Rolling update and rollback
+- Built backend image `loantrack-backend:v2`.
+- Updated Deployment from v1 to v2.
+- Verified rollout completed successfully.
+- Rolled back Deployment from v2 to v1.
+- Verified v1 was running again.
+
+### PostgreSQL persistence
+- Deleted PostgreSQL pod `postgres-0`.
+- StatefulSet automatically recreated the pod.
+- Verified the new PostgreSQL pod reached 1/1 Ready.
+- Queried `/loans` API after recovery.
+- All 6 loan records remained available, confirming PVC persistence.
+
+### Kubernetes evidence files
+- `docs/kubernetes/resources.txt` - Kubernetes resource status.
+- `docs/kubernetes/scaling.txt` - Backend replica status.
+- `docs/kubernetes/persistence.txt` - PostgreSQL StatefulSet, PVC and pod status.
