@@ -40,6 +40,5 @@ kubectl -n "$NS" rollout status deployment/backend --timeout=180s
 kubectl -n "$NS" rollout status deployment/frontend --timeout=180s
 
 echo
-echo "Done. Open the app with:"
-echo "  minikube service frontend -n $NS"
-echo "(prints a URL like http://127.0.0.1:PORT; keep that terminal open)"
+echo "Done. Application URL (keep this terminal open):"
+minikube service frontend -n "$NS" --url
