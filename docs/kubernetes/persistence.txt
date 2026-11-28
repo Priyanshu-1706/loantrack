@@ -1,0 +1,12 @@
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     32m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-aa57a624-a17a-453e-a761-673edc716c2e   1Gi        RWO            standard       <unset>                 32m
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-899fc9c86-8mxcw     1/1     Running   0          5m2s
+pod/backend-899fc9c86-95bjg     1/1     Running   0          5m19s
+pod/backend-899fc9c86-gdgfm     1/1     Running   0          5m13s
+pod/frontend-6b79d55877-flxws   1/1     Running   0          31m
+pod/postgres-0                  1/1     Running   0          113s

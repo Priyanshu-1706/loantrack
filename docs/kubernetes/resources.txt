@@ -1,0 +1,34 @@
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-899fc9c86-8mxcw     1/1     Running   0          4m37s
+pod/backend-899fc9c86-95bjg     1/1     Running   0          4m54s
+pod/backend-899fc9c86-gdgfm     1/1     Running   0          4m48s
+pod/frontend-6b79d55877-flxws   1/1     Running   0          31m
+pod/postgres-0                  1/1     Running   0          88s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+service/backend    ClusterIP   10.107.145.201   <none>        8000/TCP         31m
+service/db         ClusterIP   10.100.1.124     <none>        5432/TCP         32m
+service/frontend   NodePort    10.99.218.250    <none>        8080:30080/TCP   31m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    3/3     3            3           31m
+deployment.apps/frontend   1/1     1            1           31m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/backend-899fc9c86     3         3         3       31m
+replicaset.apps/backend-b94496687     0         0         0       5m55s
+replicaset.apps/frontend-6b79d55877   1         1         1       31m
+
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     32m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-aa57a624-a17a-453e-a761-673edc716c2e   1Gi        RWO            standard       <unset>                 32m
+
+NAME                         DATA   AGE
+configmap/db-init            2      32m
+configmap/kube-root-ca.crt   1      32m
+configmap/loantrack-config   3      32m
+
+NAME                    TYPE     DATA   AGE
+secret/db-credentials   Opaque   2      32m

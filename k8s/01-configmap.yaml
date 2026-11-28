@@ -1,0 +1,10 @@
+# Non-sensitive config only. Credentials live in the Secret "db-credentials".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loantrack-config
+  namespace: loantrack
+data:
+  POSTGRES_DB: loantrack
+  POSTGRES_HOST: db          # Service name; full name is db.loantrack.svc.cluster.local
+  POSTGRES_PORT: "5432"

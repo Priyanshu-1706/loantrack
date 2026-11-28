@@ -1,0 +1,2 @@
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                 SELECTOR
+backend   3/3     3            3           31m   backend      loantrack-backend:v1   app=backend
