@@ -24,7 +24,7 @@ The backend started before PostgreSQL was available. Database hostname resolutio
 - `/readyz` returned HTTP 503 while the database was unavailable.
 - After database recovery, `/readyz` became healthy and backend logs confirmed database connection.
 
-## 2. PostgreSQL Pod Recovery in Kubernetes
+## 2. Controlled Test: PostgreSQL Pod Recovery in Kubernetes
 
 **Symptom:**
 The PostgreSQL pod was manually deleted during a recovery test.
@@ -47,7 +47,7 @@ The PostgreSQL pod was intentionally deleted to test Kubernetes self-healing.
 - Queried the loans API after recovery.
 - Existing loan records were still available.
 
-## 3. Backend Pod Self-Healing
+## 3. Controlled Test: Backend Pod Self-Healing
 
 **Symptom:**
 One backend pod was manually deleted during the Kubernetes recovery test.
