@@ -1,122 +1,108 @@
-# LoanTrack
-
-LoanTrack is a three-tier loan management application built using Flask, PostgreSQL, HTML, Nginx, Docker Compose and Kubernetes.
-
-## Architecture
-
-- **Frontend:** HTML served through Nginx
-- **Backend:** Python Flask REST API
-- **Database:** PostgreSQL 16
-- **Containerization:** Docker and Docker Compose
-- **Orchestration:** Kubernetes (Minikube)
-
-## Features
-
-- View loan records.
-- Add new loan records.
-- REST API for loan management.
-- Health and readiness endpoints.
-- PostgreSQL database migrations and seed data.
-- Persistent database storage.
-- Docker multi-stage backend build and non-root containers.
-- Kubernetes scaling, self-healing, rolling updates and rollback.
-
-## Project Structure
+## Architecture Diagram
 
 ```text
-loantrack/
-├── backend/
-├── frontend/
-├── db/
-│   ├── migrations/
-│   └── seed/
-├── k8s/
-├── scripts/
-├── docs/
-│   └── kubernetes/
-├── docker-compose.yml
-├── .env.example
-└── EVIDENCE.md
+                 Users / Browser
+                       |
+                       | HTTP :8080
+                       v
+              Frontend (Nginx)
+                       |
+                       | /api proxy
+                       | HTTP :8000
+                       v
+               Backend (Flask)
+                       |
+                       | PostgreSQL :5432
+                       v
+                PostgreSQL 16
+                       |
+                       v
+                Persistent Volume
 ```
 
-## Prerequisites
+### Kubernetes Architecture
 
-- Docker and Docker Compose
-- kubectl
-- Minikube (for Kubernetes deployment)
+```text
+                 Browser
+                    |
+                    v
+             Frontend NodePort
+                 :30080
+                    |
+                    v
+             Frontend Service
+                    |
+                    v
+             Frontend Pod (Nginx)
+                    |
+                    v
+             Backend Service
+                 :8000
+                    |
+             Backend Pods
+                    |
+                    v
+              Database Service
+                 :5432
+                    |
+                    v
+             PostgreSQL StatefulSet
+                    |
+                    v
+                 PVC (1Gi)
+```
 
-## Run Locally with Docker Compose
+## Application Ports
 
-1. Clone the repository:
+| Component | Port | Purpose |
+|---|---:|---|
+| Frontend | 8080 | HTTP access |
+| Frontend NodePort | 30080 | Kubernetes external access |
+| Backend | 8000 | Flask REST API |
+| PostgreSQL | 5432 | Database connection |
 
-   ```bash
-   git clone https://github.com/Priyanshu-1706/loantrack.git
-   cd loantrack
-   ```
+## Design Decisions
 
-2. Create the environment file:
+### Backend Base Image
+A lightweight Python base image is used to reduce image size and unnecessary packages. A multi-stage Docker build separates build-time dependencies from the final runtime image.
 
-   ```bash
-   cp .env.example .env
-   ```
+### PostgreSQL StatefulSet
+PostgreSQL runs as a StatefulSet because it requires stable identity and persistent storage. A PVC ensures database data survives pod replacement.
 
-3. Update the database password in `.env`.
+### Health and Readiness Probes
+- `/healthz` checks whether the application process is running without depending on the database.
+- `/readyz` checks database connectivity and indicates whether the backend is ready to serve requests.
 
-4. Build and start the application:
+### CPU and Memory Limits
+CPU and memory requests help Kubernetes schedule containers. Limits prevent containers from consuming unlimited cluster resources.
 
-   ```bash
-   docker compose up -d --build
-   ```
+### Kubernetes Secrets
+Kubernetes Secrets are used to provide database credentials to application containers. Base64 encoding is not encryption. For production, use a managed secrets service or an encrypted secret-management solution with appropriate access controls.
 
-5. Open the frontend:
+## Deployment Script
 
-   http://localhost:8080
+The project includes a deployment script that builds images inside Minikube, creates the required Kubernetes configuration and Secret, applies manifests in the correct order, and waits for application rollouts.
 
-## API Endpoints
+Run:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/loans` | List loans |
-| POST | `/loans` | Add a loan |
-| GET | `/healthz` | Application health |
-| GET | `/readyz` | Database readiness |
+```bash
+./scripts/deploy.sh
+```
 
-When accessed through the frontend Nginx proxy, API requests use the `/api` prefix.
+The script requires Minikube, kubectl and a configured `.env` file.
 
-## Kubernetes Deployment
+## Project Versions
 
-1. Start Minikube:
+## Project Versions
 
-   ```bash
-   minikube start
-   ```
+| Component | Version |
+|---|---|
+| Docker | 27.3.1 |
+| Docker Compose | Verify with `docker compose version` |
+| kubectl | v1.30.2 |
+| Minikube | v1.39.0 |
+| Python | 3.12-slim |
+| PostgreSQL | 16 |
+| Nginx | 1.27-alpine |
 
-2. Review Kubernetes manifests and configure the database Secret using the example manifest.
 
-3. Deploy the application:
-
-   ```bash
-   ./scripts/deploy.sh
-   ```
-
-4. Check resources:
-
-   ```bash
-   kubectl get all,pvc -n loantrack
-   ```
-
-5. Access the frontend:
-
-   ```bash
-   minikube service frontend -n loantrack
-   ```
-
-## Evidence and Documentation
-
-- [Testing Evidence](EVIDENCE.md)
-- Kubernetes resource evidence: `docs/kubernetes/`
-- Docker UI screenshot: `docs/ui-docker.png`
-
-## License
-
-This project was developed as part of a DevOps/SRE assignment.
